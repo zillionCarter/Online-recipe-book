@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Recipe Book (Server Edition)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #3399ff;
+      --accent-dark: #2364a1;
+      --card-bg: #232a38;
+      --main-bg: #181c23;
+    }
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: var(--main-bg);
+      color: #eee;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 2rem 0 1rem 0;
+      background: var(--card-bg);
+      box-shadow: 0 2px 12px #1117;
+      border-bottom: 1px solid #333;
+    }
+    header h1 {
+      font-size: 2.3rem; font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin: 0;
+    }
+    header p {
+      color: #b2d4fa;
+      font-size: 1.05rem;
+      margin-top: .4em;
+    }
+    main {
+      max-width: 740px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: var(--card-bg);
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 32px #18182499;
+      min-height: 55vh;
+    }
+    section#add-recipe {
+      margin-bottom: 2rem;
+      border-radius: 1rem;
+      background: var(--main-bg);
+      box-shadow: 0 2px 8px #1116;
+      padding: 1.5rem;
+      border: 1px solid #222;
+    }
+    #add-recipe h2 {
+      color: var(--accent);
+      font-size: 1.14rem;
+      margin-bottom:1em;
+    }
+    #add-recipe input, #add-recipe textarea {
+      width: 100%; font-size: 1rem;
+      background: #151921;
+      color: #fff;
+      border: 1px solid #555; border-radius: 8px;
+      margin-bottom: 1rem; padding: .7rem;
+    }
+    #add-recipe button {
+      background: linear-gradient(90deg,var(--accent) 55%, var(--accent-dark) 100%);
+      border: none; padding: .7rem 1.2rem;
+      color: #fff; font-weight: 700;
+      border-radius: 8px; cursor: pointer;
+      font-size: 1.1rem; margin-top:.5rem;
+      letter-spacing:.5px;
+      box-shadow: 0 2px 12px #1117;
+      transition: background .3s;
+    }
+    #add-recipe button:hover {
+      background: linear-gradient(90deg,#56adfc 40%, var(--accent-dark) 100%);
+      color: #fff;
+    }
+    .recipes-list {
+      display: flex;
+      flex-wrap: wrap; gap: 2rem;
+      justify-content: flex-start;
+      min-height: 50px;
+    }
+    /* New: Card-style buttons for recipes */
+    .recipe-link-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      background: #262e3a;
+      border-radius: 1.1rem;
+      box-shadow: 0 3px 12px #13182166;
+      padding: 1.2rem 1rem .9rem 1rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color .16s, box-shadow .24s;
+      min-width: 200px;
+      max-width: 240px;
+      margin-bottom: 1rem;
+      position: relative;
+      text-decoration: none;
+      color: #fff;
+    }
+    .recipe-link-card:hover, .recipe-link-card:focus {
+      border-color: var(--accent);
+      box-shadow: 0 8px 28px #3399ff33;
+      outline: none;
+    }
+    .recipe-link-card-name {
+      font-size: 1.18rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: .5em;
+      letter-spacing: 1px;
+    }
+    .recipe-link-card-author {
+      font-size: .95rem; color: #b8c7e0;
+      margin-top:.3em; margin-bottom:.1em;
+      font-style: italic;
+    }
+    /* Modern fullpage recipe view */
+    #fullRecipePage {
+      display: none;
+      margin:auto;padding:2rem;
+      max-width:680px;
+      border-radius:1.1rem;
+      background: #232a38;
+      box-shadow: 0 4px 24px #1c2234bb;
+      position: relative;
+      color: #fff;
+      animation: fadeIn .8s;
+    }
+    @keyframes fadeIn{
+      0% {opacity:0; transform: translateY(30px);}
+      100% {opacity:1; transform: translateY(0);}
+    }
+    #fullRecipePage h2 {
+      font-size:2rem;
+      color: var(--accent);
+      margin-bottom:0.1em;
+    }
+    #fullRecipePage .meta {
+      font-size:1.02rem; color: #a5d4ff;
+      margin-bottom:1.1em; font-style: italic;
+    }
+    #fullRecipePage ul, #fullRecipePage ol {
+      margin: 0 0 1em 2em; padding:0;
+    }
+    #fullRecipePage strong {font-weight:700; color:#328bf7;}
+    #fullRecipePage .close-btn {
+      background: var(--accent-dark); color:#fff;
+      border:none; border-radius:8px;
+      padding:.6em 1.2em; font-size:1rem;
+      font-weight:bold; cursor:pointer;
+      letter-spacing: .5px; margin-top:1.2em;
+      box-shadow:0 2px 8px #282f4faa;
+      transition:background .3s;
+      position: relative;
+      float: right;
+    }
+    #fullRecipePage .close-btn:hover { background: #56adfc; color: #232a38;}
+    footer {
+      text-align: center;
+      font-size: 1rem;
+      color: #68aee9;
+      margin: 3rem 0 1rem 0;
+      border-top: 1px solid #222;
+      padding-top: 1.2rem;
+      background: #232a38;
+      border-radius:1rem 1rem 0 0;
+    }
+    @media (max-width:800px){
+      main,#fullRecipePage{padding:1rem;}
+      .recipes-list{gap:1.2rem;}
+      .recipe-link-card{min-width:140px;max-width:99vw;}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Online Recipe Book</h1>
+  <p>All recipes saved as files!</p>
+</header>
+<main>
+  <section id="add-recipe">
+    <h2>Add a Recipe</h2>
+    <form id="recipeForm">
+      <input type="text" id="recipeTitle" placeholder="Recipe Name" required>
+      <textarea id="recipeIngredients" placeholder="Ingredients (one per line)" rows="4" required></textarea>
+      <textarea id="recipeInstructions" placeholder="Instructions (steps)" rows="4" required></textarea>
+      <input type="text" id="recipeAuthor" placeholder="Author (optional)">
+      <button type="submit">Add Recipe</button>
+    </form>
+  </section>
+  <section>
+    <h2 style="color:var(--accent);margin-bottom:.7rem;">Saved Recipes</h2>
+    <div class="recipes-list" id="recipesList">
+      <!-- Cards will go here -->
+    </div>
+  </section>
+</main>
+<div id="fullRecipePage"></div>
+<footer>
+  &copy; 2025 Online Recipe Book | Recipes are stored as HTML files in your server folder
+</footer>
+<script>
+// New: modern in-page preview for recipes
+function fetchAndRenderRecipes() {
+  fetch('/api/recipes')
+    .then(res => res.json())
+    .then(data => {
+      const el = document.getElementById('recipesList');
+      if (!data.recipes || data.recipes.length === 0) {
+        el.textContent = "No recipes saved yet!";
+        return;
+      }
+      el.innerHTML = '';
+      data.recipes.forEach(filename => {
+        const displayName = filename.replace('.html','').replace(/_/g,' ').trim();
+        // Fetch author name for display (not possible without extra API unless we scan files,
+        // so we'll just link to the recipe — you can add an API to fetch "author" if you wish).
+        // Instead, let's use a shortcut: When a card is clicked, show a nice in-page modal (styled).
+        // Show author as "Unknown" unless improved server code.
+        const card = document.createElement('button');
+        card.className = "recipe-link-card";
+        card.onclick = function(e){
+          e.preventDefault();
+          // Fetch recipe file content and show a styled preview page
+          fetch(`/recipes/${filename}`)
+            .then(res=>res.text())
+            .then(html=>{
+              showFullRecipePage(html);
+            });
+        };
+        card.innerHTML = `<div class="recipe-link-card-name">${displayName}</div>
+          <div class="recipe-link-card-author" id="author-of-${filename}">Loading author...</div>`;
+        el.appendChild(card);
+
+        // Get author from server raw html file
+        fetch(`/recipes/${filename}`)
+          .then(r=>r.text())
+          .then(html=>{
+            // Use regex to extract <div><strong>By:</strong> ...</div>
+            let m = html.match(/<div><strong>By:<\/strong>\s*(.*?)<\/div>/i);
+            let author = (m && m[1]) ? m[1] : "Unknown";
+            document.getElementById(`author-of-${filename}`).textContent = author;
+          });
+      });
+    });
+}
+
+// Show a nice modal/page for full recipe
+function showFullRecipePage(htmlStr) {
+  // Parse raw HTML into just the content
+  let title = htmlStr.match(/<h1>(.*?)<\/h1>/i);
+  title = title ? title[1] : "";
+  let author = htmlStr.match(/<div><strong>By:<\/strong>\s*(.*?)<\/div>/i);
+  author = author ? author[1] : "Unknown";
+  let ing = htmlStr.match(/<h2>Ingredients<\/h2>\s*<ul>(.*?)<\/ul>/is);
+  ing = ing ? ing[1].replace(/<li>/g,"\n<li>").trim() : "";
+  let steps = htmlStr.match(/<h2>Instructions<\/h2>\s*<ol>(.*?)<\/ol>/is);
+  steps = steps ? steps[1].replace(/<li>/g,"\n<li>").trim() : "";
+
+  let rp = document.getElementById('fullRecipePage');
+  rp.innerHTML = `
+    <h2>${title}</h2>
+    <div class="meta">by ${author}</div>
+    <strong>Ingredients:</strong>
+    <ul>${ing}</ul>
+    <strong>Instructions:</strong>
+    <ol>${steps}</ol>
+    <button class="close-btn" onclick="closeRecipePage()">Close</button>
+  `;
+  rp.style.display = 'block';
+  document.querySelector('main').style.display = 'none';
+}
+
+function closeRecipePage() {
+  let rp = document.getElementById('fullRecipePage');
+  rp.style.display = 'none';
+  document.querySelector('main').style.display = '';
+}
+
+document.getElementById('recipeForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const title = document.getElementById('recipeTitle').value.trim();
+  const ingredients = document.getElementById('recipeIngredients').value.trim();
+  const instructions = document.getElementById('recipeInstructions').value.trim();
+  const author = document.getElementById('recipeAuthor').value.trim();
+  if (title && ingredients && instructions){
+    fetch('/api/recipe', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({title, ingredients, instructions, author})
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert('Recipe saved to server folder!');
+      fetchAndRenderRecipes();
+    });
+    this.reset();
+  }
+});
+
+fetchAndRenderRecipes();
+</script>
+</body>
+</html>
